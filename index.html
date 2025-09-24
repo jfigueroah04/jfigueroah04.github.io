@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hola Yosi</title>
+  <link rel="stylesheet" href="./style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <div id="preloader">
+    <div class="loader-content">
+      <img src="./img/snoopy.gif" alt="Snoopy" class="preloader-img">
+      <p>Yoselin Andera hoy si no puse nada que se te complique...</p>
+    </div>
+  </div>
+
+  <div class="animated-background"></div>
+
+  <div class="snoopy-center">
+    <div class="message-bubble" id="message-bubble"></div>
+  </div>
+
+  <div class="calendar-container">
+    <div class="days-row top-days">
+      <div class="card day" data-day="23">
+        <img src="./img/1.jpg" alt="23">
+        <h2>23</h2>
+      </div>
+      <div class="card day" data-day="24">
+        <img src="./img/2.jpeg" alt="24">
+        <h2>24</h2>
+      </div>
+      <div class="card day" data-day="25">
+        <img src="./img/4.jpeg" alt="25">
+        <h2>25</h2>
+      </div>
+      <div class="card day" data-day="26">
+        <img src="./img/5.jpeg" alt="26">
+        <h2>26</h2>
+      </div>
+    </div>
+    <div class="days-row bottom-days">
+      <div class="card day" data-day="27">
+        <img src="./img/6.jpeg" alt="27">
+        <h2>27</h2>
+      </div>
+      <div class="card day" data-day="28">
+        <img src="./img/7.jpeg" alt="28">
+        <h2>28</h2>
+      </div>
+      <div class="card day" data-day="29">
+        <img src="./img/8.jpg" alt="29">
+        <h2>29</h2>
+      </div>
+      <div class="card day" data-day="30">
+        <img src="./img/9.jpeg" alt="30">
+        <h2>30</h2>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="cloud-modal">
+      <span class="close">&times;</span>
+      <h2 id="modal-title"></h2>
+      <ul id="modal-comments"></ul>
+    </div>
+  </div>
+
+  <a href="https://wa.me/50256252922" target="_blank" class="whatsapp-btn">
+    <img src="./img/whatsapp.png" alt="WhatsApp" class="whatsapp-icon">
+    Háblame :)
+  </a>
+
+
+  <div id="floating-snoopys"></div>
+
+  <div id="floating-messages" class="floating-messages"></div>
+
+  <script src="./script.js"></script>
+</body>
+
+</html>

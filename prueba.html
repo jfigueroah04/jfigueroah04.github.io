@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Estado de Venta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Estilos base comunes para todas las tablas --- */
+        :root {
+            --primary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #e67e22;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --border-color: #dee2e6;
+            --border-radius: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: var(--dark-text); margin-bottom: 10px; }
+        .header p { color: #6c757d; }
+        
+        .card { background-color: white; border-radius: var(--border-radius); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); margin-bottom: 25px; overflow: hidden; }
+        .card-header { background-color: #f8f9fa; padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .card-header h2 { font-size: 1.5rem; color: var(--dark-text); }
+        .card-body { padding: 20px; }
+        
+        .btn { padding: 10px 16px; border: none; border-radius: var(--border-radius); cursor: pointer; font-size: 14px; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: #219653; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: #c0392b; }
+        .btn-warning { background-color: var(--warning-color); color: white; }
+        .btn-warning:hover { background-color: #d35400; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        table th, table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        table th { background-color: #f8fafc; font-weight: 600; color: #475569; position: relative; }
+        table th:hover { background-color: #e2e8f0; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #374151; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: var(--border-radius); font-size: 14px; transition: border 0.3s; font-family: 'DM Sans', sans-serif; }
+        .form-control:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1); }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        
+        .alert { padding: 12px 16px; border-radius: var(--border-radius); margin-bottom: 20px; font-weight: 500; }
+        .alert-success { background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-danger { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-box input { flex: 1; }
+        .filter-section { background-color: #f8fafc; border-radius: var(--border-radius); padding: 15px; margin-bottom: 20px; }
+        .filter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .filter-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .filter-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 14px; }
+        .filter-actions { display: flex; gap: 10px; margin-top: 15px; }
+        .sort-indicator { margin-left: 5px; font-size: 12px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background-color: white; border-radius: var(--border-radius); width: 500px; max-width: 90%; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+        .close { font-size: 24px; font-weight: bold; cursor: pointer; color: #64748b; }
+        .close:hover { color: #374151; }
+        .pagination { display: flex; justify-content: center; margin-top: 20px; gap: 5px; }
+        .pagination button { padding: 8px 12px; border: 1px solid #d1d5db; background-color: white; border-radius: var(--border-radius); cursor: pointer; }
+        .pagination button.active { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .table-info { margin-bottom: 15px; font-size: 14px; color: #6c757d; }
+        
+        /* Estilos específicos para el menú desplegable */
+        .dropdown-menu {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .dropdown-btn {
+            background-color: white;
+            color: var(--dark-text);
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dropdown-btn:hover, .dropdown-btn:focus {
+            background-color: #f1f1f1;
+            border-color: #adb5bd;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: var(--border-radius);
+            margin-top: 5px;
+        }
+
+        .dropdown-content a {
+            color: var(--dark-text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f8f9fa;
+        }
+
+        .show {
+            display: block;
+        }
+
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .search-box { flex-direction: column; } .filter-options { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>GESTIÓN DE ESTADO DE VENTA</h1>
+            <p>Administre los diferentes estados por los que pasa una venta</p>
+        </div>
+
+        <div class="dropdown-menu">
+            <button class="dropdown-btn" onclick="toggleDropdown()">
+                EstadoVenta <i class="fas fa-chevron-down"></i>
+            </button>
+            <div id="dropdownContent" class="dropdown-content">
+                <a href="#">EstadoVenta</a>
+                </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>LISTA DE ESTADOS</h2>
+                <button class="btn btn-primary" id="btnNewEstado">
+                    <i class="fas fa-plus"></i> NUEVO ESTADO
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="filter-section">
+                    <div class="filter-header">
+                        <h3>FILTROS Y BÚSQUEDA</h3>
+                        <button class="btn btn-sm btn-warning" id="btnResetFilters">
+                            <i class="fas fa-redo"></i> RESTABLECER
+                        </button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" class="form-control" id="globalSearch" placeholder="Buscar en todos los campos...">
+                        <button class="btn btn-primary" id="btnSearch">
+                            <i class="fas fa-search"></i> BUSCAR
+                        </button>
+                    </div>
+                    <div class="filter-options">
+                        <div class="filter-group">
+                            <label for="filterId">ID ESTADO</label>
+                            <input type="text" class="form-control" id="filterId" placeholder="Filtrar por ID">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterNombre">NOMBRE</label>
+                            <input type="text" class="form-control" id="filterNombre" placeholder="Filtrar por nombre">
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-success" id="btnApplyFilters">
+                            <i class="fas fa-filter"></i> APLICAR FILTROS
+                        </button>
+                        <button class="btn btn-primary" id="btnExport">
+                            <i class="fas fa-file-export"></i> EXPORTAR
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-info">
+                    Mostrando <span id="currentItems">0</span> de <span id="totalItems">0</span> estados
+                </div>
+                
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-sort="id_estado">ID <span class="sort-indicator">↕</span></th>
+                                <th data-sort="nombre">NOMBRE <span class="sort-indicator">↕</span></th>
+                                <th>ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="estadoTableBody"></tbody>
+                    </table>
+                </div>
+                
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>FORMULARIO DE ESTADO DE VENTA</h2></div>
+            <div class="card-body">
+                <form id="estadoForm">
+                    <input type="hidden" id="estadoId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="estadoNombre">NOMBRE *</label>
+                            <input type="text" class="form-control" id="estadoNombre" placeholder="Ej: Pendiente, Procesada, Cancelada" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> GUARDAR ESTADO
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btnCancel">
+                        <i class="fas fa-times"></i> CANCELAR
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>CONFIRMAR ELIMINACIÓN</h3>
+                <span class="close" onclick="closeModal('deleteModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro de eliminar este estado de venta?</p>
+                <p><strong>ID:</strong> <span id="deleteId"></span></p>
+                <p><strong>Nombre:</strong> <span id="deleteNombre"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal('deleteModal')">CANCELAR</button>
+                <button class="btn btn-danger" id="confirmDelete">ELIMINAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo
+        let estados = [
+            { id_estado: 1, nombre: 'Pendiente' },
+            { id_estado: 2, nombre: 'En Proceso' },
+            { id_estado: 3, nombre: 'Completada' },
+            { id_estado: 4, nombre: 'Cancelada' },
+        ];
+        
+        let editingId = null;
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let currentSort = { field: 'id_estado', direction: 'asc' };
+        let currentFilters = { global: '', id_estado: '', nombre: '' };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderEstados();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('btnNewEstado').addEventListener('click', () => {
+                editingId = null;
+                document.getElementById('estadoForm').reset();
+            });
+            document.getElementById('btnCancel').addEventListener('click', () => document.getElementById('estadoForm').reset());
+            document.getElementById('estadoForm').addEventListener('submit', e => { e.preventDefault(); saveEstado(); });
+            document.getElementById('btnApplyFilters').addEventListener('click', applyFilters);
+            document.getElementById('btnSearch').addEventListener('click', applyFilters);
+            document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
+            document.getElementById('btnExport').addEventListener('click', exportData);
+            document.getElementById('globalSearch').addEventListener('keypress', e => { if(e.key === 'Enter') applyFilters(); });
+            document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => sortData(th.getAttribute('data-sort'))));
+        }
+
+        function toggleDropdown() {
+            document.getElementById("dropdownContent").classList.toggle("show");
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.dropdown-btn') && !event.target.matches('.dropdown-btn *')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    const openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        function applyFilters() {
+            currentFilters = {
+                global: document.getElementById('globalSearch').value.toLowerCase(),
+                id_estado: document.getElementById('filterId').value.toLowerCase(),
+                nombre: document.getElementById('filterNombre').value.toLowerCase()
+            };
+            currentPage = 1;
+            renderEstados();
+        }
+
+        function resetFilters() {
+            document.getElementById('globalSearch').value = '';
+            document.getElementById('filterId').value = '';
+            document.getElementById('filterNombre').value = '';
+            currentFilters = { global: '', id_estado: '', nombre: '' };
+            renderEstados();
+        }
+
+        function sortData(field) {
+            if(currentSort.field === field) currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            else currentSort = { field, direction: 'asc' };
+            document.querySelectorAll('.sort-indicator').forEach(ind => ind.textContent = '↕');
+            document.querySelector(`th[data-sort="${field}"] .sort-indicator`).textContent = currentSort.direction === 'asc' ? '↑' : '↓';
+            renderEstados();
+        }
+
+        function filterEstados() {
+            return estados.filter(e => {
+                if(currentFilters.global && !(
+                    e.id_estado.toString().includes(currentFilters.global) ||
+                    e.nombre.toLowerCase().includes(currentFilters.global)
+                )) return false;
+                if(currentFilters.id_estado && !e.id_estado.toString().includes(currentFilters.id_estado)) return false;
+                if(currentFilters.nombre && !e.nombre.toLowerCase().includes(currentFilters.nombre)) return false;
+                return true;
+            });
+        }
+
+        function sortEstados(list) {
+            return list.sort((a, b) => {
+                let valA = a[currentSort.field], valB = b[currentSort.field];
+                if(currentSort.field === 'id_estado'){
+                    valA = parseFloat(valA); valB = parseFloat(valB);
+                } else {
+                    valA = valA.toString().toLowerCase();
+                    valB = valB.toString().toLowerCase();
+                }
+                return currentSort.direction === 'asc' ? (valA > valB ? 1 : -1) : (valA < valB ? 1 : -1);
+            });
+        }
+
+        function saveEstado() {
+            const nombre = document.getElementById('estadoNombre').value.trim();
+            
+            if(!nombre){ 
+                showAlert('El nombre es obligatorio', 'danger'); 
+                return; 
+            }
+
+            if(editingId){
+                const index = estados.findIndex(e => e.id_estado === editingId);
+                if(index !== -1) estados[index] = { ...estados[index], nombre };
+                showAlert('Estado de venta actualizado correctamente', 'success');
+            } else {
+                const newId = estados.length > 0 ? Math.max(...estados.map(e => e.id_estado)) + 1 : 1;
+                estados.push({ id_estado: newId, nombre });
+                showAlert('Estado de venta creado correctamente', 'success');
+            }
+            renderEstados();
+            document.getElementById('estadoForm').reset();
+            editingId = null;
+        }
+
+        function editEstado(id){
+            const e = estados.find(est => est.id_estado === id);
+            if(e){
+                editingId = id;
+                document.getElementById('estadoNombre').value = e.nombre;
+                document.getElementById('estadoForm').scrollIntoView({behavior: 'smooth'});
+            }
+        }
+
+        function deleteEstado(id){
+            const e = estados.find(est => est.id_estado === id);
+            if(e){
+                document.getElementById('deleteId').textContent = e.id_estado;
+                document.getElementById('deleteNombre').textContent = e.nombre;
+                document.getElementById('confirmDelete').onclick = () => {
+                    estados = estados.filter(est => est.id_estado !== id);
+                    renderEstados(); 
+                    showAlert('Estado de venta eliminado correctamente', 'success');
+                    closeModal('deleteModal');
+                };
+                document.getElementById('deleteModal').style.display = 'flex';
+            }
+        }
+
+        function exportData(){
+            const filtered = filterEstados();
+            const sorted = sortEstados([...filtered]);
+            let csv = "ID Estado,Nombre\n";
+            sorted.forEach(e => csv += `"${e.id_estado}","${e.nombre}"\n`);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "estados_venta.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showAlert('Datos exportados correctamente', 'success');
+        }
+
+        function closeModal(id){ document.getElementById(id).style.display = 'none'; }
+        function showAlert(msg, type){
+            const div = document.createElement('div'); 
+            div.className = `alert alert-${type}`; 
+            div.textContent = msg;
+            document.querySelector('.container').insertBefore(div, document.querySelector('.container').firstChild);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function renderEstados(){
+            const tbody = document.getElementById('estadoTableBody'); tbody.innerHTML = '';
+            const filtered = filterEstados(); 
+            const sorted = sortEstados([...filtered]);
+            document.getElementById('totalItems').textContent = filtered.length;
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if(currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = Math.min(start + itemsPerPage, filtered.length);
+            document.getElementById('currentItems').textContent = `${start + 1}-${end}`;
+
+            if (filtered.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="3" style="text-align: center;">No hay estados de venta que coincidan con los filtros.</td>`;
+                tbody.appendChild(tr);
+            } else {
+                sorted.slice(start, end).forEach(e => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${e.id_estado}</td><td>${e.nombre}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editEstado(${e.id_estado})"><i class="fas fa-edit"></i> EDITAR</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteEstado(${e.id_estado})"><i class="fas fa-trash"></i> ELIMINAR</button>
+                    </td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages){
+            const div = document.getElementById('pagination'); div.innerHTML = '';
+            if(totalPages <= 1) return;
+            const prev = document.createElement('button'); prev.innerHTML = '&laquo;'; prev.disabled = currentPage === 1;
+            prev.addEventListener('click', () => { if(currentPage > 1){ currentPage--; renderEstados(); } }); div.appendChild(prev);
+            for(let i = 1; i <= totalPages; i++){
+                const b = document.createElement('button'); b.textContent = i; b.classList.toggle('active', i === currentPage);
+                b.addEventListener('click', () => { currentPage = i; renderEstados(); }); div.appendChild(b);
+            }
+            const next = document.createElement('button'); next.innerHTML = '&raquo;'; next.disabled = currentPage === totalPages;
+            next.addEventListener('click', () => { if(currentPage < totalPages){ currentPage++; renderEstados(); } }); div.appendChild(next);
+        }
+
+        window.addEventListener('click', e => { if(e.target.classList.contains('modal')) e.target.style.display = 'none'; });
+    </script>
+</body>
+</html>
